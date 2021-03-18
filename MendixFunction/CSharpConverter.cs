@@ -11,22 +11,38 @@ namespace MendixFunction
 
         private string ParseMendixFunction(string mendixFunction)
         {
-            string result = null;
+            string result = null, functionName = null;
             MxFunctionContext context = new MxFunctionContext(new MxIdentityFunction());
-            string functionName = mendixFunction.Split('(')[0];
-            if (functionName.Length > 0)
+            if (mendixFunction.StartsWith("'[%"))
             {
+                char[] specialChars = new char[] { '\'', '[', ']', '%' };
+                functionName = mendixFunction.Trim(specialChars);
                 switch (functionName)
                 {
-                    case "addDays":
-                        context.SetStrategy(new AddDaysMxFunction());
+                    case "CurrentDateTime":
+                        context.SetStrategy(new CurrentDateTimeMxFunction());
                         break;
                     default:
-                        result = string.Empty;
                         break;
                 }
             }
-            return context.ExecuteStrategy(mendixFunction);
+            else if (mendixFunction.Contains('('))
+            {
+                functionName = mendixFunction.Split('(')[0];
+                if (functionName.Length > 0)
+                {
+                    switch (functionName)
+                    {
+                        case "addDays":
+                            context.SetStrategy(new AddDaysMxFunction());
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+            result = context.ExecuteStrategy(mendixFunction);
+            return result;
         }
     }
 }
