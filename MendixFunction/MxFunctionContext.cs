@@ -13,6 +13,7 @@ namespace MendixFunction
 
         public void SetStrategy(IMxFunctionStrategy strategy)
         {
+            // sets the strategy
             this._strategy = strategy;
         }
 
